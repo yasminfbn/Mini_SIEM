@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Brute Force Login",
+    "type": "threshold",
+    "event": "Failed Login",
+    "field": "ip",
+    "window_seconds": 10,
+    "threshold": 5,
+    "severity": "HIGH",
+    "alert": "Brute Force Attack"
+  },
+  {
+    "name": "Port Scan",
+    "type": "unique_count",
+    "event": "Port Scan",
+    "field": "ip",
+    "window_seconds": 30,
+    "threshold": 3,
+    "severity": "MEDIUM",
+    "alert": "Port Scan Detected"
+  }
+]

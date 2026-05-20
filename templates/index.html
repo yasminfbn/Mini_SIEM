@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+
+    <title>Mini SIEM</title>
+
+    <style>
+        
+
+        body {
+            background-color: #0a0908;
+            color: white;
+            font-family: Arial;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #8da9c4;
+            text-align: center;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        p {
+            text-align: center;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: #0b2545;
+        }
+
+        th {
+            background-color: #000000;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        tr:hover {
+            background-color: #334155;
+        }
+
+        .alert {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Mini SIEM Dashboard</h1>
+
+    <p>Total de ataques detectados: {{ total_alerts }}</p>
+
+    <!-- tabela de alertas -->
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Evento</th>
+            <th>IP Suspeito</th>
+        </tr>
+
+        {% for alert in alerts %}
+
+        <tr>
+            <td>{{ alert[0] }}</td>
+            <td>{{ alert[1] }}</td>
+            <td class="alert">{{ alert[2] }}</td>
+            <td>{{ alert[3] }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <!-- gráfico -->
+
+    <h2>Ataques por IP</h2>
+
+    <div style="
+        width: 500px;
+        height: 300px;
+        margin: 30px auto;
+    ">
+
+        <canvas id="attackChart"></canvas>
+
+    </div>
+
+    <!-- geolocalização -->
+
+    <h2>Geolocalização dos IPs</h2>
+
+    <table>
+
+        <tr>
+            <th>IP</th>
+            <th>País</th>
+            <th>Cidade</th>
+            <th>ISP</th>
+        </tr>
+
+        {% for ip, info in ip_info.items() %}
+
+        <tr>
+            <td>{{ ip }}</td>
+            <td>{{ info.country }}</td>
+            <td>{{ info.city }}</td>
+            <td>{{ info.isp }}</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <!-- chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        const labels = {{ labels | tojson }};
+        const values = {{ values | tojson }};
+
+        const ctx = document.getElementById('attackChart');
+
+        new Chart(ctx, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    label: 'Tentativas de ataque',
+
+                    data: values,
+
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+
+                    borderColor: 'rgba(59, 130, 246, 1)',
+
+                    borderWidth: 1
+
+                }]
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false
+
+            }
+
+        });
+
+        // atualização automática
+        setTimeout(() => {
+            location.reload();
+        }, 5000);
+
+    </script>
+
+</body>
+
+</html>
